@@ -1,32 +1,61 @@
-# Premium Native Android Habit Tracker
+# AI Habit Tracker Project Generator
 
-A Kotlin + Jetpack Compose Habit Tracker built around MVVM, Clean Architecture, Room, Hilt, StateFlow-ready repositories, and modern Material 3 UI.
+An AI-powered n8n workflow that generates and verifies a Native Android Habit Tracker project.
 
-## Features
+## Project Overview
+
+This project uses an AI-powered n8n workflow to generate a complete Native Android Habit Tracker application based on an assignment brief.
+
+## Workflow
+
+Start (Chat)
+→ Generate Project
+→ Analyze Readiness
+→ Fix Issues
+→ Verify Coverage
+
+## Main Features
+
 - Dashboard
-- Habit management
-- Add/Edit/Delete habit foundation
+- Habit Management
+- Add/Edit/Delete Habits
 - Calendar
 - Statistics
 - Journal
 - Settings
-- Light/Dark/System theme
-- Notifications entry point
-- Import/Export entry point
-- Backup/Restore entry point
+- Light/Dark/System Theme
+- Notifications
+- Import/Export
+- Backup/Restore
 - Achievements
-- Room entities for all seven required data areas
 
-## Architecture
-- Presentation: Compose UI and navigation
-- Domain: models and repository contracts
-- Data: Room entities, DAOs, database, repository implementations
-- App: Hilt setup and application entry point
+## Technologies
 
-## Build
-Open the project in Android Studio and allow Gradle to sync. Then run the `app` configuration.
+- n8n
+- AI / LLM
+- Kotlin
+- Jetpack Compose
+- Material 3
+- MVVM
+- Clean Architecture
+- Room Database
+- Hilt
+- Coroutines
+- StateFlow
 
-> Note: This project was repaired from the generated assignment output. A real Gradle sync/build and physical-device test must still be performed before claiming release readiness.
+## Repository Contents
 
-## Assignment
-The required feature set and deliverables follow the supplied assignment brief: Android Studio project, source code, GitHub repository, APK, README, project report, and presentation.
+- `Habit Tracker Project Generator.json` — exported n8n workflow
+
+## How It Works
+
+The workflow accepts the project requirements through the Chat Trigger, generates the Android project, analyzes the generated code, fixes detected issues, and verifies feature coverage.
+
+## Project Status
+
+The n8n workflow has been created and exported for submission.
+
+## Author
+
+Urvi Saini
+BTech CSE Student

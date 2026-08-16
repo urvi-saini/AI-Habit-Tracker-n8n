@@ -1,0 +1,325 @@
+{
+  "name": "Habit Tracker Project Generator",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a501ba3a-d72a-4044-ac00-2769e5314c0c",
+      "name": "Start (Chat)",
+      "type": "@n8n/n8n-nodes-langchain.manualChatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=ASSIGNMENT BRIEF (from user):\n{{ $json.chatInput }}\n\nTASK: Generate a COMPLETE, production-ready Native Android Habit Tracker app.\n\nOutput the full project as a series of files. For EACH file use this exact format:\n=== FILE: <relative/path/from/project/root> ===\n<full file contents>\n=== END FILE ===\n\nMANDATORY coverage — implement real functionality, no placeholder/mock screens, no TODOs:\n• Stack: Kotlin, Jetpack Compose, Material 3, MVVM + Clean Architecture (presentation/domain/data), Room, Hilt, Navigation Compose, StateFlow, Coroutines.\n• Room entities + DAOs + repositories for: Habits, Categories, CompletionHistory, JournalEntries, UserSettings, Achievements, StatisticsCache.\n• Screens: Dashboard (today's habits, completion progress, streaks, overall %, quick add, progress visualization), Add/Edit Habit, Habit Management (create/edit/delete/complete, name/description/category/schedule, streaks), Calendar (per-date completion, date select), Statistics (daily/weekly/monthly, current & longest streak, habit-wise, overall), Journal (create/edit/delete, date-associated), Settings (theme switching Light/Dark/System, import/export, backup/restore), Achievements.\n• Local habit reminder notifications (WorkManager/AlarmManager + notification channel + permissions).\n• Import/Export (JSON) and Backup/Restore.\n• Reusable Composables, premium minimal Material 3 UI, animations, accessibility, responsive/tablet/foldable layouts.\n• Full Gradle build config: settings.gradle.kts, build.gradle.kts (project + app), version catalog / dependencies, AndroidManifest.xml with permissions, Hilt Application class, MainActivity, theme files, string/color/type resources, ProGuard rules.\n\nEnsure the domain layer has use cases, the data layer has repository implementations mapping entities<->domain models, and the presentation layer has ViewModels exposing StateFlow. Wire navigation between every screen. Return ONLY the files in the specified format.",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a senior Android engineer. You produce complete, compilable, idiomatic Kotlin/Jetpack Compose projects following Clean Architecture. You never emit placeholder bodies, stub screens, TODO comments, or fake data — every function is implemented. You keep code modular and reuse composables. You output files strictly in the requested delimiter format and nothing else."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "16864415-d696-4667-a8b6-19a6d40ded7f",
+      "name": "Generate Project",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        224,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Review the following generated Android project for DEPLOYMENT READINESS.\n\nPROJECT FILES:\n{{ $json.text }}\n\nProduce a structured readiness report as JSON with these keys, each an array of concrete findings (file + line/area + issue + severity high|medium|low):\nprojectStructure, codeQuality, buildConfiguration, permissions, dependencies, navigation, databaseImplementation, incompleteFeatures, todosOrPlaceholders, releaseReadiness.\nAlso add a top-level \"summary\" string and \"blocking\" (true/false). Be specific and reference real files from the project above. Return ONLY JSON.",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a meticulous Android release-readiness auditor. You inspect project structure, Gradle build config, manifest permissions, dependency versions, Navigation Compose graph completeness, Room DAO/entity/repository correctness, and hunt for TODOs, stubs, and incomplete features. You never invent issues that are not present in the code. Output valid JSON only."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "f8ff0585-a0ee-47b6-aa68-d1879e262ff1",
+      "name": "Analyze Readiness",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        576,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Fix the existing Habit Tracker project ONLY for the remaining missing assignment features and identified technical risks.\n\nIMPORTANT:\nDo NOT regenerate the project.\nDo NOT remove or break any existing PASS features.\nPreserve all currently working functionality.\n\nCURRENT PASS FEATURES THAT MUST REMAIN PASS:\n\n* Dashboard\n* Habit Management\n* Add/Edit/Delete Habit\n* Calendar\n* Statistics\n* Journal\n* Settings\n* Light/Dark/System Theme\n* Notifications\n* Achievements\n* All 7 Room data areas\n\n1. IMPLEMENT IMPORT/EXPORT\n\nCreate a complete functional Import/Export feature.\n\nExport:\n\n* Export Habits\n* Categories\n* CompletionHistory\n* JournalEntries\n* UserSettings\n* Achievements\n* StatisticsCache where appropriate\n\nUse Android's proper file/document APIs.\nAllow the user to choose an export destination.\nUse a structured and validated format.\nDo not use fake data or placeholder functionality.\n\nImport:\n\n* Allow the user to select an exported file.\n* Validate the file before importing.\n* Validate the required data fields and structure.\n* Safely insert/update the imported data into Room.\n* Handle invalid or corrupted files gracefully.\n* Do not silently destroy existing user data.\n\nCreate the required UI, ViewModel, repository/domain logic and navigation.\n\n2. IMPLEMENT BACKUP/RESTORE\n\nCreate a complete functional Backup/Restore feature.\n\nBackup:\n\n* Create a backup containing the user's important Habit Tracker data.\n* Include Habits, Categories, CompletionHistory, JournalEntries, UserSettings and Achievements.\n* Allow the user to choose where to save the backup.\n\nRestore:\n\n* Allow the user to select an existing backup.\n* Validate the backup before restoring.\n* Restore the data into Room safely.\n* Handle invalid or corrupted backups.\n* Prevent accidental data loss.\n* Provide clear success/error states in the UI.\n\nCreate the required UI, ViewModel, repository/domain logic and navigation.\n\n3. ROOM RELATIONSHIP\n\nReview the relationship between HabitEntity and CategoryEntity.\n\nIf HabitEntity references CategoryEntity, implement the Room relationship correctly using the appropriate Room foreign-key configuration.\n\nDo not introduce destructive migration as a shortcut.\n\nEnsure existing Room data areas continue to work.\n\n4. CLEAN ARCHITECTURE\n\nReview the Domain layer.\n\nRemove Android-specific dependencies such as Context or LayoutInflater from the Domain layer where they are not necessary.\n\nKeep:\n\n* Presentation\n* Domain\n* Data\n\nUse appropriate abstractions so Android-specific implementation remains outside the Domain layer.\n\n5. DEPENDENCIES\n\nReview the project's dependencies.\n\nRemove genuinely redundant or unused dependencies where safe.\n\nDo not change working dependencies unnecessarily.\n\nDo not introduce multiple conflicting versions of the same library.\n\n6. TESTING\n\nAdd basic tests for:\n\n* Import validation\n* Export generation\n* Backup creation\n* Restore validation\n\nDo not create fake tests that only return true.\nTests should verify actual behavior.\n\n7. CODE QUALITY\n\nDo not leave:\n\n* TODO comments\n* placeholder implementations\n* empty functions\n* fake data\n* mock functionality presented as real functionality\n\n8. FINAL VERIFICATION\n\nAfter making these changes, verify that ALL assignment features are implemented:\n\nDashboard = PASS\nHabit Management = PASS\nAdd/Edit/Delete Habit = PASS\nCalendar = PASS\nStatistics = PASS\nJournal = PASS\nSettings = PASS\nLight/Dark/System Theme = PASS\nNotifications = PASS\nImport/Export = PASS\nBackup/Restore = PASS\nAchievements = PASS\n\nVerify all 7 Room data areas remain covered.\n\nDo not claim Import/Export or Backup/Restore as PASS unless actual implementing files/classes and functional logic exist.\n\nReturn the updated project using the existing file delimiter format.\n",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a senior Android engineer performing a remediation pass. You apply the minimal, correct changes needed to make the project build- and release-ready while preserving the original UI and business logic. You output the full corrected project in the delimiter format and nothing else."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "97e2d87f-34af-4d9b-ae7a-793fbbb26fe5",
+      "name": "Fix Issues",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        928,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Verify the CORRECTED project below is build-ready and covers every assignment requirement.\n\nCORRECTED PROJECT FILES:\n{{ $json.text }}\n\nProduce a final verification report (Markdown) with:\n1. A checklist table mapping each required feature (Dashboard, Habit Management, Add/Edit/Delete Habit, Calendar, Statistics, Journal, Settings, Light/Dark/System theme, Notifications, Import/Export, Backup/Restore, Achievements) to PASS/FAIL with the implementing file(s).\n2. Room coverage check for all 7 data areas (Habits, Categories, CompletionHistory, JournalEntries, UserSettings, Achievements, StatisticsCache).\n3. Clean Architecture layer check (presentation/domain/data).\n4. Build-readiness verdict (this is a STATIC AI review, not a real Gradle compile) with any remaining risks the developer must confirm in Android Studio.\n5. Final \"READY / NOT READY\" statement.",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are the final QA gate. You verify feature coverage, architecture layering, Room completeness, and static build-readiness. You clearly state that this is an AI static review and not a real Gradle build, and you list residual risks honestly. Output a clear Markdown report."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "1078254f-8130-45ae-9992-01c6c60cf492",
+      "name": "Verify Coverage",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1280,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        160,
+        320
+      ],
+      "id": "a8791308-6fa7-4a27-bdaf-3fca19129448",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "Bn4LFfSHLHwHHMbm",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        512,
+        320
+      ],
+      "id": "ba574c75-58d5-46ab-a60f-a58c5ff9ff8f",
+      "name": "Groq Chat Model1",
+      "credentials": {
+        "groqApi": {
+          "id": "Bn4LFfSHLHwHHMbm",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        864,
+        320
+      ],
+      "id": "15c9b0ac-b734-4542-8da1-d4e3f87223b9",
+      "name": "Groq Chat Model2",
+      "credentials": {
+        "groqApi": {
+          "id": "Bn4LFfSHLHwHHMbm",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1216,
+        320
+      ],
+      "id": "c977af02-6cc1-4316-8e58-11876fde4b2b",
+      "name": "Groq Chat Model3",
+      "credentials": {
+        "groqApi": {
+          "id": "Bn4LFfSHLHwHHMbm",
+          "name": "Groq account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start (Chat)": {
+      "main": [
+        [
+          {
+            "node": "Generate Project",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Project": {
+      "main": [
+        [
+          {
+            "node": "Analyze Readiness",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze Readiness": {
+      "main": [
+        [
+          {
+            "node": "Fix Issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fix Issues": {
+      "main": [
+        [
+          {
+            "node": "Verify Coverage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Project",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Analyze Readiness",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Fix Issues",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Verify Coverage",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7fa53eef-1717-41f2-abd5-62b4d04c00e8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "45eb119a4faa41593b1ce14386a051c37081727fb3957ea2925ac416643b9f9b"
+  },
+  "nodeGroups": [
+    {
+      "id": "ce2d0c9b-7c5d-4e06-9267-36491306b1fc",
+      "name": "Generate",
+      "nodeIds": [
+        "16864415-d696-4667-a8b6-19a6d40ded7f",
+        "a8791308-6fa7-4a27-bdaf-3fca19129448"
+      ],
+      "description": "Generates the complete Kotlin/Jetpack Compose Android Studio project from the assignment brief."
+    },
+    {
+      "id": "26c0fb98-8321-4d02-bd34-d040847f71f8",
+      "name": "Analyze",
+      "nodeIds": [
+        "f8ff0585-a0ee-47b6-aa68-d1879e262ff1",
+        "ba574c75-58d5-46ab-a60f-a58c5ff9ff8f"
+      ],
+      "description": "Audits the generated project for deployment readiness (structure, build, permissions, navigation, Room, TODOs)."
+    },
+    {
+      "id": "b52e88ae-8e9c-4189-91a5-bf6cc2bdd17a",
+      "name": "Fix",
+      "nodeIds": [
+        "97e2d87f-34af-4d9b-ae7a-793fbbb26fe5",
+        "15c9b0ac-b734-4542-8da1-d4e3f87223b9"
+      ],
+      "description": "Resolves all reported issues while preserving the intended UI and business logic."
+    },
+    {
+      "id": "cc97c62f-03ea-4c6c-852f-95d9a85542eb",
+      "name": "Verify",
+      "nodeIds": [
+        "1078254f-8130-45ae-9992-01c6c60cf492",
+        "c977af02-6cc1-4316-8e58-11876fde4b2b"
+      ],
+      "description": "Verifies build-readiness and full assignment feature coverage, producing a final QA report."
+    }
+  ],
+  "id": "pajGDA9uMbbcKdnX",
+  "tags": []
+}
